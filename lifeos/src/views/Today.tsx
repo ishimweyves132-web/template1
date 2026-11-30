@@ -53,14 +53,17 @@ export function Today() {
           <div className="row wrap"><button className="btn" onClick={loadDemo}>Load an example plan</button><a className="btn ghost" href="#/vision">Write my vision by hand</a></div></Card>
       )}
       {unsched.length > 0 && <div className="insight note" role="status" style={{ margin: "0 0 16px" }}><div className="row wrap" style={{ gap: 10 }}><span className="grow"><b>{unsched.length} task{unsched.length === 1 ? "" : "s"} still without a time today.</b><br /><span className="small muted">Let LifeOS place them around your calendar and rules.</span></span><PlanDay /></div></div>}
+      <Card title="Next steps">
+        {top3.length === 0 ? <Empty>Nothing left for today. Tell LifeOS what's next above, or let it plan your week.</Empty> : <ul className="list">{top3.map(row)}</ul>}
+        {open.length > 0 && <div className="row wrap" style={{ marginTop: 10 }}><PlanDay /><span className="small muted">{open.length} to go today</span></div>}
+      </Card>
+      <details className="more">
+        <summary className="btn block" style={{ marginBottom: 16 }}>Everything else: timeline, habits, missed tasks, evening review</summary>
       <div className="cols">
         <div>
           <Card title="Today">
             <div className="row" style={{ gap: 18 }}><Ring frac={todays.length ? resolved / todays.length : null} label={todays.length ? `${resolved}/${todays.length}` : "–"} sub="resolved" />
               <div className="grow">{todays.length === 0 ? <p className="muted">Nothing is planned for today.</p> : <><p className="big">{open.length === 0 ? "Everything for today is resolved." : `${open.length} to go today.`}</p><p className="small muted">{vision[0]?.statement ? `“${vision[0].statement}”` : "Every task shows the goal it serves."}</p></>}</div></div>
-          </Card>
-          <Card title="Your three priorities">
-            {top3.length === 0 ? <Empty>No open priorities. Add a task or plan your day.</Empty> : <ul className="list">{top3.map(row)}</ul>}
           </Card>
           {unsched.filter((o) => !top3.includes(o)).length > 0 && <Card title="Also today"><ul className="list">{unsched.filter((o) => !top3.includes(o)).map(row)}</ul></Card>}
           {todays.length - open.length > 0 && <Card title="Done today"><ul className="list">{todays.filter((o) => !live.has(o.id)).map((o) => { const t = taskOf(o)!; const mins = executions.filter((e) => e.occId === o.id && e.date === today).reduce((a, e) => a + e.minutes, 0); return <li key={o.id}><div className="row"><Check state={o.status === "done" ? "done" : o.status === "partial" ? "partial" : "open"} label={`${t.title}: ${o.status}`} onClick={() => setDone({ occId: o.id })} /><div className="grow"><b className="small">{t.title}</b><div className="small muted">{o.status === "done" ? "Done" : o.status === "partial" ? "Partly done" : "Skipped"}{mins ? ` · ${formatMinutes(mins)} actual` : ""}</div></div></div></li>; })}</ul></Card>}
@@ -81,6 +84,7 @@ export function Today() {
           <Card title="Evening"><p className="small muted">{reviewedToday ? "Today's review is saved." : "Close the day: what did you finish, what moved, what did you learn?"}</p><button className="btn block" onClick={() => setReviewOpen(true)}>{reviewedToday ? "Edit today's review" : "Review the day"}</button></Card>
         </div>
       </div>
+      </details>
       {done && <CompleteSheet {...done} onClose={() => setDone(null)} />}
       {taskOpen && <TaskSheet date={today} onClose={() => setTaskOpen(false)} />}
       {planOpen && <PlanSheet from={today} to={today} title="Plan my day" onClose={() => setPlanOpen(false)} />}
